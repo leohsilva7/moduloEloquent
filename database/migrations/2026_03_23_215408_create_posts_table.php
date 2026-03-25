@@ -13,11 +13,20 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('posts', function (Blueprint $table) {
-            $table->id();
+        Schema::create('artigos', function (Blueprint $table) {
+            // Aula 04.1
+            $table->uuid('id');
             $table->string('title');
             $table->string('headline');
-            $table->timestamps();
+            // Aula 04.4
+            //            $table->timestamps();
+
+            /*$table->timestamp('criado_em', 0)->nullable();
+            $table->timestamp('atualizado_em', 0)->nullable();*/
+
+            // Date format como U
+            //            $table->integer('criado_em')->nullable();
+            //            $table->integer('atualizado_em')->nullable();
         });
     }
 
