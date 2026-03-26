@@ -9,6 +9,7 @@ use App\Enums\BookStatus;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
@@ -56,5 +57,10 @@ class Book extends Model
                 return 'CODIGO_FORMATADO';
             }
         );
+    }
+
+    public function authorRelationship(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'author', 'id');
     }
 }

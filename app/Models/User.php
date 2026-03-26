@@ -86,6 +86,7 @@ class User extends Authenticatable
         }
     }
 
+    // Aula 04.17
     public function cpf(): Attribute
     {
         return new Attribute(

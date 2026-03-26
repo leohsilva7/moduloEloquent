@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\BookStatus;
+use App\Http\Resources\BookCollection;
 use App\Models\Book;
 use App\Models\Post;
 use App\Models\User;
@@ -342,4 +343,36 @@ Route::get('/accessors-and-mutators', function () {
     $user->cpf = '222.333.444-56';
     $user->save();
     dump($user);
+});
+
+// Aula 04.18
+Route::get('api-resources', function () {
+    $books = Book::query()->limit(10)->with('authorRelationship')->get();
+    //    dump($books);
+    //    $book = Book::query()->find(1);
+    //    dump($book);
+
+    // Retorno trabalhando com coleção em uma resource normal (tem menos opções de manipulação)
+    //    return BookResource::collection($books);
+
+    // Return de um registro só passando um API Resource normal.
+    /*return (new BookResource($books))
+        ->response()
+        ->setStatusCode(200);*/
+
+    // Return de uma collection em uma API Resource de collection
+    return (new BookCollection($books))
+        ->response()
+        ->setStatusCode(200);
+});
+
+// Aula 04.19
+Route::get('/paginate', function () {
+    $books = Book::query()->where('id', '>=', 1)
+        ->paginate(5); // Default é 15
+
+    /*return (new BookCollection($books))
+        ->response()
+        ->setStatusCode(200);*/
+    return view('books.list-books', ['books' => $books]);
 });

@@ -1,5 +1,6 @@
 <?php
 
+// Aula 04.17
 declare(strict_types=1);
 
 use Illuminate\Database\Migrations\Migration;
