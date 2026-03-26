@@ -6,14 +6,28 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 
+// Aula 04.15
+// #[ScopedBy([ActiveScope::class])]
+
+/**
+ * @property string cpf
+ */
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory,
+        Notifiable;
+
+    //        SoftDeletes;
+
+    // Aula 04.14 - SoftDeletes
 
     /**
      * The attributes that are mass assignable.
@@ -48,6 +62,35 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_admin' => 'boolean',
+            'is_available' => 'boolean',
         ];
+    }
+
+    // Aula 04.15
+    public function scopeIsAdmin(Builder $builder): void
+    {
+        $builder->where('is_admin', true);
+    }
+
+    public function scopeIsClient(Builder $builder): void
+    {
+        $builder->where('is_admin', false);
+    }
+
+    public function scopeType(Builder $builder, string $type): void
+    {
+        if ($type === 'admin') {
+            $builder->where('is_admin', true);
+        } else {
+            $builder->where('is_admin', false);
+        }
+    }
+
+    public function cpf(): Attribute
+    {
+        return new Attribute(
+            get: fn (string $value): string => Str::of($value)->reverse()->value(),
+            set: fn (string $value): string => Str::of($value)->replace(['.', ',', '-', '/'], '')->value(),
+        );
     }
 }

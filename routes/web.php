@@ -182,7 +182,7 @@ Route::get('/chunk', function () {
             }
         });
 });
-// Aula 4.10
+// Aula 04.10
 Route::get('/create', function () {
     // Object Prop Save
     /*$book = new Book;
@@ -205,7 +205,7 @@ Route::get('/create', function () {
     dump($book);
 });
 
-// Aula 4.11
+// Aula 04.11
 Route::get('/register', function () {
     return view('add-user');
 });
@@ -218,3 +218,128 @@ Route::post('/register', function (Request $request) {
     $user = User::query()->create($validate);
     dump($user);
 })->name('user.store');
+
+// Aula 04.12
+Route::get('/update', function () {
+    // Object Prop Save
+    /*$user = User::query()->where('id', 1)->first();
+    $user->name = 'sdfaqwesdfrwesdfw';
+    $user->save();
+    $user->fresh();
+    $user->refresh();*/
+
+    // Se o usuário não existir, ele faz um merge dos dois arrays e cria
+    /*$user = User::query()
+        ->updateOrCreate([
+            'name' => 'test2',
+            'email' => 'test@example.com',
+        ], [
+            'is_admin' => true,
+        ]);*/
+
+    $users = User::query()
+        ->where('users.is_admin', true)
+        ->update([
+            'is_admin' => false,
+        ]);
+    dump($users);
+});
+
+// Aula 04.13
+Route::get('/delete', function () {
+    /*$users = User::query()->where('users.id', '>=', 6)->get();
+    foreach ($users as $user) {
+        dump($user); // User
+        echo "<p>O Usuário: $user->name foi deletado</p>";
+        dump($user->delete()); // true quando sucesso e caso contrário null
+    }
+    dump($users);*/
+
+    /*$users = User::destroy([3, 4]);
+    dump($users);*/
+
+    User::query()->truncate();
+});
+
+// Aula 04.14
+Route::get('/soft-deletes', function () {
+    // users -> deleted_at
+    // model User -> importar trait
+    //    $users = User::query()->where('users.id', '>=', 6)->delete();
+
+    // Para Restaurar
+    /* $user = User::withTrashed()->where('users.id', 6)->first();
+     dump($user);
+     $user->restore();
+     $users = User::all();
+     dump($users);*/
+
+    $users = User::onlyTrashed()->get();
+
+    foreach ($users as $user) {
+        if ($user->id === 7 || $user->id === 8) {
+            $user->restore();
+        } else {
+            $user->forceDelete();
+        }
+    }
+
+    // Listar os que estão na lixeira
+    echo 'Registros na Lixeira: ';
+    dump(User::onlyTrashed()->get());
+});
+
+// Aula 04.15
+Route::get('/scopes', function () {
+    echo 'Listagem de Admins que estão disponíveis';
+    $admins = User::query()
+        ->scopes('IsAdmin')
+        ->get();
+    dump($admins);
+
+    echo 'Listagem de Clientes que estão disponíveis';
+    $clients = User::query()
+        ->scopes('IsClient')
+        ->get();
+    dump($clients);
+
+    echo 'Listagem de Usuários sem Escopos Globais';
+    $users = User::query()
+        ->withoutGlobalScopes()
+        ->get();
+    dump($users);
+
+    echo 'Listagem com Escopo Dinamico';
+    $users = User::query()
+        ->withoutGlobalScopes()
+        ->scopes(['Type' => 'user'])
+        ->get();
+    dump($users);
+});
+
+// Aula 04.16
+Route::get('/serialization', function () {
+    //    $books = Book::all();
+    //    $books->makeHidden(['price', 'is_available']);
+
+    $book = Book::query()->find(9);
+    $book->setHidden(['price', 'is_available']);
+    dump($book->toArray(), $book->toPrettyJson());
+
+    //    dump($books->toArray(), $books->toPrettyJson());
+});
+Route::get('/serialization-2', function () {
+    $books = Book::all();
+    dump($books->toArray(), $books->toPrettyJson());
+});
+
+// Aula 04.17
+Route::get('/accessors-and-mutators', function () {
+    $user = User::query()->first();
+
+    echo "O cpf do Usuário é: $user->cpf";
+
+    $user->cpf = '222.333.444-56';
+    $user->save();
+    dump($user);
+});

@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Casts\MoneyCast;
 use App\Enums\BookStatus;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -39,4 +40,21 @@ class Book extends Model
 
     // Aula 04.7
     protected $guarded = [];
+
+    // Aula 04.16
+    /*protected $visible = [];
+    protected $hidden = []; // Normalmente, é mais fácil definir $hidden*/
+
+    protected $appends = [
+        'code_formatted',
+    ];
+
+    public function codeFormatted(): Attribute
+    {
+        return new Attribute(
+            get: function () {
+                return 'CODIGO_FORMATADO';
+            }
+        );
+    }
 }
